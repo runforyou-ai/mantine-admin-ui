@@ -4,6 +4,7 @@ import { Link as InertiaLink, router, usePage } from "@inertiajs/react"
 import { notifications } from "@mantine/notifications"
 import { NavigationProgress, nprogress } from "@mantine/nprogress"
 import { type ReactNode, useEffect, useMemo, useRef } from "react"
+import { NewVersionNotice, type NewVersionNoticeProps } from "./components/new-version-notice"
 import { type UILinkProps, type UIRouterAdapter, UIRouterProvider } from "./router/context"
 
 let progressBound = false
@@ -75,18 +76,35 @@ export function InertiaFlashBridge(): null {
   return null
 }
 
-/** 在 Inertia 页面或布局内部提供 UIRouterProvider 与自动 Flash 通知桥接。 */
+/** 结合 Inertia 页面 version 轮询版本接口，检测到新部署时在右下角提示刷新。 */
+export function InertiaVersionNotice({
+  url,
+  ...rest
+}: Omit<NewVersionNoticeProps, "current" | "url"> & { url: string }): ReactNode {
+  const { version } = usePage()
+  const current = typeof version === "string" ? version : ""
+  return <NewVersionNotice current={current} url={url} {...rest} />
+}
+
+/** 在 Inertia 页面或布局内部提供 UIRouterProvider、自动 Flash 通知桥接与可选新版本提示。 */
 export function InertiaBridge({
   flash = true,
+  versionUrl,
+  versionInterval,
   children,
 }: {
   flash?: boolean
+  /** 版本检查接口地址（返回 {"version": "..."}）；设置后自动启用右下角更新提示。 */
+  versionUrl?: string
+  /** 版本检查轮询间隔（毫秒），默认 60000。 */
+  versionInterval?: number
   children: ReactNode
 }): ReactNode {
   const adapter = useInertiaRouterAdapter()
   return (
     <UIRouterProvider adapter={adapter}>
       {flash && <InertiaFlashBridge />}
+      {versionUrl && <InertiaVersionNotice url={versionUrl} interval={versionInterval} />}
       {children}
     </UIRouterProvider>
   )

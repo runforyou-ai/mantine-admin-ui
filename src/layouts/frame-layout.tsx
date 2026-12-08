@@ -27,6 +27,7 @@ import {
   IconSearch,
 } from "@tabler/icons-react"
 import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react"
+import { NewVersionNotice, type NewVersionNoticeProps } from "../components/new-version-notice"
 import { normalizePath, UILink, useUIRouter } from "../router/context"
 import { Icon } from "../theme/icons"
 import { layoutMetrics } from "../theme/theme"
@@ -71,6 +72,8 @@ export interface FrameLayoutProps {
   banner?: ReactNode
   /** 保存侧栏折叠状态的 localStorage 键名。 */
   collapseStorageKey?: string
+  /** 新版本检测配置；传入后在发现新版本时于右下角提示刷新。 */
+  versionNotice?: NewVersionNoticeProps
   children: ReactNode
 }
 
@@ -142,6 +145,7 @@ export function FrameLayout({
   maxWidth,
   banner,
   collapseStorageKey = "admin-ui-sidebar-collapsed",
+  versionNotice,
   children,
 }: FrameLayoutProps): ReactNode {
   const theme = useMantineTheme()
@@ -260,6 +264,7 @@ export function FrameLayout({
       </AppShell.Main>
 
       {search && <PageSearch menu={menu} />}
+      {versionNotice && <NewVersionNotice {...versionNotice} />}
     </AppShell>
   )
 }

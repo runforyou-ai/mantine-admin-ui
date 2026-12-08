@@ -1,6 +1,6 @@
 {
   "name": "@runforyou/mantine-admin-ui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Mantine v9 admin console design system, layouts, and UI components with Inertia v3 adapter",
   "type": "module",
   "license": "MIT",

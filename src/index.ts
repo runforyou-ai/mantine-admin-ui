@@ -3,6 +3,7 @@
 export * from "./components/description-list"
 export * from "./components/empty-state"
 export * from "./components/form-section"
+export * from "./components/new-version-notice"
 export * from "./components/page"
 export * from "./components/row-actions"
 export * from "./components/secret-input"
