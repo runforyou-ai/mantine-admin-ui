@@ -40,7 +40,7 @@ export function SecretInput({ value = "", onChange, rightSection, ...props }: Se
           <ActionIcon
             variant="subtle"
             color="gray"
-            aria-label={shown ? "隐藏密钥" : "显示密钥"}
+            aria-label={shown ? "隐藏" : "查看和修改"}
             onClick={() => setShown((s) => !s)}
           >
             {shown ? <IconEyeOff size={16} stroke={1.6} /> : <IconEye size={16} stroke={1.6} />}

@@ -11,8 +11,8 @@ export interface ColorSchemeToggleProps {
 
 /** 亮/暗配色切换按钮。 */
 export function ColorSchemeToggle({
-  lightLabel = "切换为浅色",
-  darkLabel = "切换为深色",
+  lightLabel = "切换到亮色",
+  darkLabel = "切换到暗色",
 }: ColorSchemeToggleProps = {}): ReactNode {
   const { setColorScheme } = useMantineColorScheme()
   const computed = useComputedColorScheme("light", { getInitialValueInEffect: true })

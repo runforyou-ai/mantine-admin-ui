@@ -1,7 +1,7 @@
 // 登录与认证页外框：提供居中卡片（CenteredAuthLayout）和左右分栏（SplitAuthLayout）两种布局。
 
 import { Group, Stack, Text, Title } from "@mantine/core"
-import type { ReactNode } from "react"
+import { type ReactNode, useEffect } from "react"
 
 export interface CenteredAuthLayoutProps {
   logo?: ReactNode
@@ -21,19 +21,21 @@ export function CenteredAuthLayout({
   footer,
   children,
 }: CenteredAuthLayoutProps): ReactNode {
+  useEffect(() => {
+    if (typeof document === "undefined") return
+    const titleStr = typeof title === "string" ? title : ""
+    const brandStr = typeof brand === "string" ? brand : ""
+    const next = titleStr && brandStr ? `${titleStr} - ${brandStr}` : titleStr || brandStr
+    if (next) document.title = next
+  }, [title, brand])
+
   return (
     <div className="tn-auth">
       <Stack gap="lg" w="100%" maw={400} align="stretch">
         {(logo || brand) && (
           <Group justify="center" gap="xs">
             {logo}
-            {typeof brand === "string" ? (
-              <Text fw={700} size="lg">
-                {brand}
-              </Text>
-            ) : (
-              brand
-            )}
+            {brand}
           </Group>
         )}
         <div className="tn-auth-card">

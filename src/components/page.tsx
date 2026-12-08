@@ -1,8 +1,8 @@
-// 页面标题区（Page）：统一渲染面包屑、返回按钮、标题、说明、右侧主操作区及可选页内标签。
+// 页面标题区（Page）：统一渲染面包屑、返回按钮、标题、说明、右侧主操作区及可选页内标签（支持 ?tab= URL 同步与首次访问懒渲染）。
 
 import { ActionIcon, Anchor, Badge, Breadcrumbs, Group, Stack, Tabs, Text, Title } from "@mantine/core"
 import { IconArrowLeft } from "@tabler/icons-react"
-import { type ReactNode, useState } from "react"
+import { type ReactNode, useEffect, useState } from "react"
 import { UILink } from "../router/context"
 
 export interface CrumbItem {
@@ -32,8 +32,17 @@ export interface PageProps {
   tabs?: readonly PageTab[]
   defaultTab?: string
   activeTab?: string
+  /** 是否把当前激活标签同步到 URL ?tab= 查询参数，默认 true。 */
+  syncTabToUrl?: boolean
   onTabChange?: (value: string) => void
   children?: ReactNode
+}
+
+function readUrlTab(tabs?: readonly PageTab[]): string | undefined {
+  if (typeof window === "undefined" || !tabs?.length) return undefined
+  const param = new URLSearchParams(window.location.search).get("tab")
+  if (param && tabs.some((t) => t.value === param)) return param
+  return undefined
 }
 
 /** 管理台标准页面容器：面包屑、标题、说明、右侧操作区与内容流。 */
@@ -47,17 +56,35 @@ export function Page({
   tabs,
   defaultTab,
   activeTab,
+  syncTabToUrl = true,
   onTabChange,
   children,
 }: PageProps): ReactNode {
-  const [internalTab, setInternalTab] = useState(defaultTab ?? tabs?.[0]?.value ?? "")
+  const [internalTab, setInternalTab] = useState(
+    () => (syncTabToUrl ? readUrlTab(tabs) : undefined) ?? defaultTab ?? tabs?.[0]?.value ?? "",
+  )
   const currentTabValue = activeTab ?? internalTab
   const currentTab = tabs?.find((t) => t.value === currentTabValue) ?? tabs?.[0]
+  const [visitedTabs, setVisitedTabs] = useState<string[]>(() => (currentTab ? [currentTab.value] : []))
   const maw = width === "narrow" ? 720 : typeof width === "number" ? width : undefined
+
+  useEffect(() => {
+    if (!currentTab) return
+    setVisitedTabs((prev) => (prev.includes(currentTab.value) ? prev : [...prev, currentTab.value]))
+  }, [currentTab?.value])
 
   const handleTabChange = (next: string | null) => {
     if (!next) return
     if (activeTab === undefined) setInternalTab(next)
+    if (syncTabToUrl && typeof window !== "undefined") {
+      const url = new URL(window.location.href)
+      if (next === tabs?.[0]?.value) {
+        url.searchParams.delete("tab")
+      } else {
+        url.searchParams.set("tab", next)
+      }
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`)
+    }
     onTabChange?.(next)
   }
 
@@ -134,16 +161,17 @@ export function Page({
           </Tabs.List>
           {tabs.map((t) => (
             <Tabs.Panel key={t.value} value={t.value} pt="md">
-              {t.description ? (
-                <Stack gap="sm">
-                  <Text c="dimmed" size="sm">
-                    {t.description}
-                  </Text>
-                  {t.content}
-                </Stack>
-              ) : (
-                t.content
-              )}
+              {visitedTabs.includes(t.value) &&
+                (t.description ? (
+                  <Stack gap="sm">
+                    <Text c="dimmed" size="sm">
+                      {t.description}
+                    </Text>
+                    {t.content}
+                  </Stack>
+                ) : (
+                  t.content
+                ))}
             </Tabs.Panel>
           ))}
         </Tabs>

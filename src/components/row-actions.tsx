@@ -26,10 +26,10 @@ export interface RowActionsProps {
 
 export function RowActions({
   onEdit,
-  editLabel = "编辑",
-  moreLabel = "更多操作",
+  editLabel = "修改",
+  moreLabel = "更多",
   actions = [],
-  menuWidth = 180,
+  menuWidth = 160,
   loading,
   children,
 }: RowActionsProps): ReactNode {

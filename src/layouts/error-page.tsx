@@ -1,31 +1,40 @@
-// 统一错误页：支持 403、404、500、网络错误与自定义状态码展示。
+// 统一错误页：支持 403、404、500、网络错误、发版旧代码块失效检测与自定义状态码展示。
 
 import { Button, Group, Stack, Text, Title } from "@mantine/core"
 import type { ReactNode } from "react"
 import { UILink } from "../router/context"
+
+const chunkLoadErrorPattern =
+  /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i
+
+/** 报告 err 是否是发布新版本后旧代码块或样式表失效导致的加载失败。 */
+export function isChunkLoadError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : typeof err === "string" ? err : ""
+  return chunkLoadErrorPattern.test(message)
+}
 
 export type ErrorPageKind = "forbidden" | "not_found" | "server" | "network"
 
 const defaults: Record<ErrorPageKind, { code: string; title: string; description: string }> = {
   forbidden: {
     code: "403",
-    title: "无权访问",
-    description: "当前账号缺少查看该页面或执行该操作的权限。",
+    title: "没有访问权限",
+    description: "你的账号没有打开这个页面的权限，需要时请联系管理员。",
   },
   not_found: {
     code: "404",
     title: "页面不存在",
-    description: "访问的页面或资源不存在，或已被移除。",
+    description: "地址可能输错了，或者页面已经被移除。",
   },
   server: {
     code: "500",
-    title: "服务暂时不可用",
-    description: "服务端处理请求时发生异常，请稍后重试。",
+    title: "出了点问题",
+    description: "服务暂时没有响应，请稍后重试。问题持续出现时请联系我们。",
   },
   network: {
     code: "",
-    title: "网络连接异常",
-    description: "无法连接服务器，请检查网络状态后重试。",
+    title: "网络连接失败",
+    description: "请检查网络连接，然后重试。",
   },
 }
 
@@ -36,6 +45,8 @@ export interface ErrorPageProps {
   description?: ReactNode
   homeHref?: string
   homeLabel?: string
+  /** 500/网络错误时的重试回调；传入后主按钮渲染“重试”。 */
+  onRetry?: () => void
   actions?: ReactNode
   requestId?: string
 }
@@ -53,13 +64,25 @@ export function ErrorPage({
   title,
   description,
   homeHref = "/",
-  homeLabel = "返回首页",
+  homeLabel = "回到首页",
+  onRetry,
   actions,
   requestId,
 }: ErrorPageProps): ReactNode {
   const resolvedKind = kind ?? kindFromStatus(status)
   const copy = defaults[resolvedKind]
   const code = status ? String(status) : copy.code
+  const resolvedDescription =
+    typeof description === "string" && description.trim() === "" ? copy.description : (description ?? copy.description)
+
+  const defaultActions =
+    (resolvedKind === "server" || resolvedKind === "network") && onRetry ? (
+      <Button onClick={onRetry}>重试</Button>
+    ) : (
+      <Button component={UILink} href={homeHref} variant="default">
+        {homeLabel}
+      </Button>
+    )
 
   return (
     <div className="tn-error" role={resolvedKind === "server" || resolvedKind === "network" ? "alert" : undefined}>
@@ -67,14 +90,10 @@ export function ErrorPage({
         {code && <div className="tn-error-code">{code}</div>}
         <Title order={3}>{title ?? copy.title}</Title>
         <Text component="div" c="dimmed" size="sm">
-          {description ?? copy.description}
+          {resolvedDescription}
         </Text>
         <Group mt="md" gap="sm">
-          {actions ?? (
-            <Button component={UILink} href={homeHref} variant="default">
-              {homeLabel}
-            </Button>
-          )}
+          {actions ?? defaultActions}
         </Group>
         {requestId && (
           <Text size="xs" c="dimmed" mt="md" ff="monospace">

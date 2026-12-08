@@ -139,6 +139,9 @@ export function MetricStrip({ items, loading }: MetricStripProps): ReactNode {
                     size="xs"
                     aria-label={typeof item.label === "string" ? item.label : undefined}
                     onClick={(e) => e.stopPropagation()}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") e.stopPropagation()
+                    }}
                   >
                     <IconInfoCircle size={14} stroke={1.6} />
                   </ActionIcon>

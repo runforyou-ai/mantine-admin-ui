@@ -54,6 +54,8 @@ export interface NavMenuItem {
 export interface FrameLayoutProps {
   /** 顶栏左侧显示的产品或站点名称。 */
   title?: string
+  /** 当前页面标题；传入后自动同步 document.title 为“页面标题 - 站点名”。 */
+  pageTitle?: string
   /** 顶栏左侧品牌图标；默认使用 title 首字方块。 */
   logo?: ReactNode
   /** 点击品牌标志跳转的首页地址，默认 "/"。 */
@@ -136,6 +138,7 @@ function renderIcon(icon: string | ReactNode | undefined, size: number, stroke =
 /** 顶栏加可折叠侧栏的管理台主外壳。 */
 export function FrameLayout({
   title,
+  pageTitle,
   logo,
   homeHref = "/",
   menu,
@@ -163,6 +166,12 @@ export function FrameLayout({
     setNavOpen(false)
   }, [currentPath, narrow])
 
+  useEffect(() => {
+    if (typeof document === "undefined") return
+    const next = pageTitle && title ? `${pageTitle} - ${title}` : pageTitle || title
+    if (next) document.title = next
+  }, [pageTitle, title])
+
   const toggleCollapsed = () => {
     setCollapsedPref((prev) => {
       const next = !prev
@@ -172,7 +181,7 @@ export function FrameLayout({
   }
 
   const vars = { "--tn-header-height": `${headerHeight}px` } as CSSProperties
-  const brandMark = logo ?? <span className="tn-brand-mark">{(title?.trim() || "A").slice(0, 1).toUpperCase()}</span>
+  const brandMark = logo ?? <span className="tn-brand-mark">{(title?.trim() || "T").slice(0, 1)}</span>
 
   return (
     <AppShell
@@ -221,7 +230,7 @@ export function FrameLayout({
         </div>
       </AppShell.Header>
 
-      <AppShell.Navbar className="tn-navbar" aria-hidden={narrow || undefined}>
+      <AppShell.Navbar className="tn-navbar" aria-hidden={narrow || undefined} inert={narrow || undefined}>
         {search && <NavSearch collapsed={collapsed} />}
         <AppShell.Section grow component={ScrollArea} scrollbarSize={6} className="tn-navbar-scroll">
           <Nav menu={menu} active={active} collapsed={collapsed} />
@@ -320,14 +329,14 @@ function PageSearch({ menu }: { menu: readonly NavMenuItem[] }): ReactNode {
     <Spotlight
       actions={actions}
       shortcut={["mod + K", "/"]}
-      nothingFound="未找到匹配页面"
+      nothingFound="没有找到页面"
       highlightQuery
       limit={20}
       scrollable
       maxHeight={420}
       searchProps={{
         leftSection: <IconSearch size={16} stroke={1.5} />,
-        placeholder: "搜索页面...",
+        placeholder: "搜索页面…",
       }}
     />
   )
@@ -462,6 +471,13 @@ function CollapsedItem({ item, active }: { item: NavMenuItem; active: string[] }
               className="tn-nav-menu-item"
               data-active={active.includes(c.id) || undefined}
               leftSection={c.icon ? renderIcon(c.icon, 16, 1.5) : undefined}
+              rightSection={
+                c.badge !== undefined ? (
+                  <Badge size="xs" variant="light" color="gray">
+                    {c.badge}
+                  </Badge>
+                ) : undefined
+              }
               onClick={() => {
                 if (c.path) router.navigate(c.path)
               }}

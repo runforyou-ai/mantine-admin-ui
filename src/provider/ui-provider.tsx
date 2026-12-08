@@ -1,4 +1,4 @@
-// 应用根 Provider：统一装配 MantineProvider、主题变量解析、亮暗配色持久化、字号档位、图标表、通知与模态框。
+// 应用根 Provider：统一装配 MantineProvider、原生质感引擎、视口同步、亮暗配色持久化、字号档位、图标表、通知与模态框。
 
 import {
   localStorageColorSchemeManager,
@@ -7,12 +7,16 @@ import {
   type MantineThemeOverride,
 } from "@mantine/core"
 import { ModalsProvider } from "@mantine/modals"
-import { Notifications } from "@mantine/notifications"
+import { Notifications, type NotificationsProps } from "@mantine/notifications"
 import { type ReactNode, useMemo } from "react"
-import { UIRouterProvider, type UIRouterAdapter } from "../router/context"
+import { type UIRouterAdapter, UIRouterProvider } from "../router/context"
+import { type AppFeelOptions, AppFeelSync } from "../theme/app-feel"
 import { type FontScale, FontScaleProvider } from "../theme/font-scale"
 import { type IconComponent, IconsProvider } from "../theme/icons"
 import { themes, uiCssVariablesResolver } from "../theme/theme"
+import { useViewportMatch, ViewportSync } from "../theme/viewport"
+
+const MOBILE_QUERY = "(max-width: 47.99em), ((pointer: coarse) and (max-height: 500px))"
 
 export interface UIProviderProps {
   /** createUiTheme 返回的主题，默认 compact。 */
@@ -27,7 +31,13 @@ export interface UIProviderProps {
   fontScaleKey?: string
   /** 默认字号档位。 */
   defaultFontScale?: FontScale
-  /** 路由适配器（Inertia 场景请直接使用 InertiaUIProvider）。 */
+  /** 原生应用质感配置，默认开启。 */
+  appFeel?: boolean | AppFeelOptions
+  /** 通知（toast）弹出位置，默认 "top-right"。 */
+  notificationsPosition?: NotificationsProps["position"]
+  /** 手机端通知位置；省略且桌面端在底部时自动切为 "top-center"。 */
+  mobileNotificationsPosition?: NotificationsProps["position"]
+  /** 路由适配器（Inertia 场景请使用 InertiaBridge）。 */
   router?: UIRouterAdapter
   /** 确认弹窗默认按钮文案。 */
   modalLabels?: { confirm: string; cancel: string }
@@ -42,20 +52,32 @@ export function UIProvider({
   colorSchemeKey = "admin-ui-color-scheme",
   fontScaleKey,
   defaultFontScale = "default",
+  appFeel = true,
+  notificationsPosition = "top-right",
+  mobileNotificationsPosition,
   router,
-  modalLabels = { confirm: "确认", cancel: "取消" },
+  modalLabels = { confirm: "确定", cancel: "取消" },
   children,
 }: UIProviderProps): ReactNode {
+  const isMobile = useViewportMatch(MOBILE_QUERY)
   const colorSchemeManager = useMemo(
     () => localStorageColorSchemeManager({ key: colorSchemeKey }),
     [colorSchemeKey],
   )
+  const resolvedPosition: NotificationsProps["position"] = isMobile
+    ? (mobileNotificationsPosition ??
+      (notificationsPosition.startsWith("bottom") ? "top-center" : notificationsPosition))
+    : notificationsPosition
 
   const content = (
     <FontScaleProvider storageKey={fontScaleKey} defaultFontScale={defaultFontScale}>
       <IconsProvider icons={icons}>
-        <Notifications position="top-right" />
-        <ModalsProvider labels={modalLabels}>{children}</ModalsProvider>
+        <AppFeelSync options={appFeel} />
+        <ViewportSync />
+        <Notifications position={resolvedPosition} limit={4} className="tn-notifications" />
+        <ModalsProvider labels={modalLabels} modalProps={{ zIndex: 260 }}>
+          {children}
+        </ModalsProvider>
       </IconsProvider>
     </FontScaleProvider>
   )
