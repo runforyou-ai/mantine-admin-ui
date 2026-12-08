@@ -1,6 +1,6 @@
-# @runforyou/laravel-go-mantine-admin-ui
+# @runforyou/mantine-admin-ui
 
-面向 [Laravel Go](https://go.laravel.com) + Inertia v3 + Mantine v9 管理控制台的设计系统、布局壳层与高频业务组件包。
+基于 Mantine v9 的后台管理控制台设计系统、布局壳层与高频组件包，内置可选的 Inertia v3 适配子入口（兼容 Laravel Go、Laravel PHP 及任意 React 路由框架）。
 
 ## 核心能力
 
@@ -10,20 +10,20 @@
   - `UserMenu`：头像下拉面板，内置用户信息、快捷操作项、亮色/暗色/跟随系统三段切换、可选字号档位切换与退出登录；
   - `CenteredAuthLayout` / `SplitAuthLayout` 与 `ErrorPage`。
 - **高频页面组件**：`Page`、`StatCard`、`StatDeltaBadge`、`MetricStrip`、`FormSection`、`RowActions`、`StatusDot`、`TableCard`、`SecretInput`、`DescriptionList`、`EmptyState`、`AnchorLink`。
-- **Inertia v3 集成**：子入口 `@runforyou/laravel-go-mantine-admin-ui/inertia` 提供 `InertiaProgress`、`InertiaBridge`、`InertiaFlashBridge` 与 `useInertiaRouterAdapter`。
+- **路由无关 + Inertia v3 开箱适配**：核心入口仅依赖 3 字段 `UIRouterAdapter`（`pathname`、`navigate`、`Link`）；子入口 `@runforyou/mantine-admin-ui/inertia` 提供 `InertiaProgress`、`InertiaBridge`、`InertiaFlashBridge` 与 `useInertiaRouterAdapter`。
 
 ## 安装
 
 ```bash
-bun add github:runforyou-ai/laravel-go-mantine-admin-ui#v0.1.0
+bun add github:runforyou-ai/mantine-admin-ui#v0.1.0
 ```
 
 ## 快速上手
 
 ```tsx
-import "@runforyou/laravel-go-mantine-admin-ui/styles.css"
-import { createUiTheme, UIProvider } from "@runforyou/laravel-go-mantine-admin-ui"
-import { InertiaProgress } from "@runforyou/laravel-go-mantine-admin-ui/inertia"
+import "@runforyou/mantine-admin-ui/styles.css"
+import { createUiTheme, UIProvider } from "@runforyou/mantine-admin-ui"
+import { InertiaProgress } from "@runforyou/mantine-admin-ui/inertia"
 
 const theme = createUiTheme({
   preset: "compact",

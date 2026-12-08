@@ -1,4 +1,4 @@
-// @runforyou/laravel-go-mantine-admin-ui：面向 Laravel Go + Mantine v9 管理控制台的主题、外壳与高频组件包。
+// @runforyou/mantine-admin-ui：基于 Mantine v9 的后台管理端设计系统、外壳与高频组件包（内置 Inertia v3 适配）。
 
 export * from "./components/description-list"
 export * from "./components/empty-state"

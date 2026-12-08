@@ -57,7 +57,7 @@ export function palette(color: PrimaryColor | (string & {})): MantineColorsTuple
     return generateColors(color)
   } catch {
     throw new Error(
-      `@runforyou/laravel-go-mantine-admin-ui: invalid color ${JSON.stringify(color)}, expected #rrggbb or one of ${Object.keys(primaryColors).join(", ")}`,
+      `@runforyou/mantine-admin-ui: invalid color ${JSON.stringify(color)}, expected #rrggbb or one of ${Object.keys(primaryColors).join(", ")}`,
     )
   }
 }

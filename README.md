@@ -1,6 +1,6 @@
-# @runforyou/laravel-go-mantine-admin-ui
+# @runforyou/mantine-admin-ui
 
-Mantine v9 + Inertia v3 admin console design system, layouts, and UI components for [Laravel Go](https://go.laravel.com) applications.
+Mantine v9 admin console design system, layouts, and UI components with an optional Inertia v3 adapter (works with Laravel Go, Laravel PHP, or any React router).
 
 [中文文档](README.zh-CN.md)
 
@@ -12,26 +12,28 @@ Mantine v9 + Inertia v3 admin console design system, layouts, and UI components 
   - `UserMenu`: avatar popover with user profile, quick actions, 3-way color scheme switcher (`light` / `dark` / `auto`), optional font scale switcher, and logout.
   - `CenteredAuthLayout` / `SplitAuthLayout` and `ErrorPage`.
 - **Admin Components**: `Page`, `StatCard`, `StatDeltaBadge`, `MetricStrip`, `FormSection`, `RowActions`, `StatusDot`, `TableCard`, `SecretInput`, `DescriptionList`, `EmptyState`, `AnchorLink`.
-- **Inertia v3 Adapter**: `@runforyou/laravel-go-mantine-admin-ui/inertia` provides `InertiaProgress`, `InertiaBridge`, `InertiaFlashBridge`, and `useInertiaRouterAdapter`.
+- **Router Agnostic + Inertia v3 Subpath**: core entry accepts a 3-field `UIRouterAdapter` (`pathname`, `navigate`, `Link`), while `@runforyou/mantine-admin-ui/inertia` provides ready-to-use `InertiaProgress`, `InertiaBridge`, `InertiaFlashBridge`, and `useInertiaRouterAdapter`.
 
 ## Installation
 
 ```bash
-bun add github:runforyou-ai/laravel-go-mantine-admin-ui#v0.1.0
+bun add github:runforyou-ai/mantine-admin-ui#v0.1.0
 ```
 
 Peer dependencies:
 
 ```bash
-bun add @mantine/core @mantine/hooks @mantine/modals @mantine/notifications @mantine/nprogress @mantine/spotlight @tabler/icons-react @inertiajs/react react react-dom
+bun add @mantine/core @mantine/hooks @mantine/modals @mantine/notifications @mantine/nprogress @mantine/spotlight @tabler/icons-react react react-dom
+# Optional for Inertia apps (Laravel Go / Laravel PHP):
+bun add @inertiajs/react
 ```
 
 ## Quick Start
 
 ```tsx
-import "@runforyou/laravel-go-mantine-admin-ui/styles.css"
-import { createUiTheme, UIProvider } from "@runforyou/laravel-go-mantine-admin-ui"
-import { InertiaProgress } from "@runforyou/laravel-go-mantine-admin-ui/inertia"
+import "@runforyou/mantine-admin-ui/styles.css"
+import { createUiTheme, UIProvider } from "@runforyou/mantine-admin-ui"
+import { InertiaProgress } from "@runforyou/mantine-admin-ui/inertia"
 
 const theme = createUiTheme({
   preset: "compact",

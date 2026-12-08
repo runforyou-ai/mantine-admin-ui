@@ -1,5 +1,5 @@
 /*
- * @runforyou/laravel-go-mantine-admin-ui 后台管理端样式：
+ * @runforyou/mantine-admin-ui 后台管理端样式：
  * 包含 Mantine 核心/通知/Spotlight/顶部进度条样式、CJK 标点修正、亮暗语义变量以及 FrameLayout / 认证页 / 页面组件样式。
  */
 @import "@mantine/core/styles.css";
